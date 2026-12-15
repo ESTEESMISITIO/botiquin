@@ -1,4 +1,4 @@
-var CACHE_NAME = "botiquin-cache-v18";
+var CACHE_NAME = "botiquin-cache-v19";
 var ASSETS = [
   "./",
   "./index.html",
@@ -26,6 +26,8 @@ self.addEventListener("activate", function(event){
 // Cache-first, falling back to network, so the app opens even fully offline.
 self.addEventListener("fetch", function(event){
   if(event.request.method !== "GET") return;
+  // Los datos de Supabase van siempre a la red: si se cachean, la app muestra información vieja.
+  if(new URL(event.request.url).hostname.endsWith(".supabase.co")) return;
   event.respondWith(
     caches.match(event.request).then(function(cached){
       if(cached) return cached;
