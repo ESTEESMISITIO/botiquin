@@ -244,7 +244,8 @@
   .overlay{position:fixed; inset:0; background:rgba(20,48,42,0.45); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50; animation:fadein .15s ease; overflow-y:auto;}
   @keyframes fadein{from{opacity:0;} to{opacity:1;}}
   .modal{background:var(--card); border-radius:22px; padding:28px 28px 24px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; box-shadow:0 24px 70px -14px rgba(0,0,0,0.4);}
-  .modal h3{font-size:22px; margin:0 0 4px; font-weight:800; letter-spacing:-0.03em;}
+  .modal h3{font-size:22px; margin:0 0 14px; font-weight:800; letter-spacing:-0.03em;}
+  .modal h3 + .modal-sub{margin-top:-10px;}
   .modal .modal-sub{font-size:13.5px; color:var(--ink-soft); margin-bottom:18px;}
   .field{margin-bottom:15px;}
   .field label{display:block; font-size:13.5px; font-weight:600; color:var(--ink-soft); margin-bottom:5px;}
@@ -266,7 +267,7 @@
   .radio-opt .rdot{width:16px;height:16px;border-radius:50%; border:1.8px solid var(--line); flex-shrink:0; display:flex; align-items:center; justify-content:center;}
   .radio-opt.selected .rdot{border-color:var(--teal);}
   .radio-opt.selected .rdot:after{content:""; width:8px;height:8px;border-radius:50%; background:var(--teal);}
-  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:22px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:16px; padding-top:14px; position:sticky; bottom:-24px; background:linear-gradient(to bottom, rgba(255,255,255,0), var(--card) 14px);}
   .modal p.confirm-msg{font-size:15px; color:var(--ink-soft); line-height:1.5; margin:0 0 4px;}
   .action-chooser-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .action-chooser-tile{display:flex; align-items:center; gap:10px; padding:15px 16px; border-radius:var(--radius-sm); border:1.5px solid var(--line); background:#fff; font-size:14px; font-weight:600; color:var(--ink);}
@@ -312,6 +313,7 @@
     .status-row{flex-direction:column;}
     .summary-grid{grid-template-columns:1fr;}
     .modal{padding:24px 20px 20px;}
+    .modal-actions{bottom:-20px;}
     .busy-toast{bottom:92px;}
     .ep-header{flex-wrap:wrap;}
     .ep-header > div:nth-child(2){flex:1 1 0; min-width:0;}
@@ -1273,7 +1275,7 @@
     return '<div class="modal" data-stop="1"><h3>' + (d.id?"Editar familiar":"Agregar familiar") + '</h3>' +
       '<form data-form="member" data-id="' + (d.id||"") + '">' +
       '<div class="field"><label>Nombre</label><input type="text" name="name" required value="' + esc(d.name||"") + '" placeholder="Ej. Sofía"></div>' +
-      '<div class="field-row"><div class="field"><label>Relación / apodo</label><input type="text" name="relation" value="' + esc(d.relation||"") + '" placeholder="Ej. Mamá, hijo, abuela"></div>' +
+      '<div class="field-row"><div class="field"><label>Relación / apodo</label><input type="text" name="relation" value="' + esc(d.relation||"") + '" placeholder="Ej. Hijo"></div>' +
       '<div class="field"><label>Fecha de nacimiento</label><input type="date" name="birthdate" value="' + esc(d.birthdate||"") + '"></div></div>' +
       '<div class="field"><label>Color</label><div class="swatches">' +
       PALETTE.map(function(c){ return '<button type="button" class="swatch ' + (c===color?"selected":"") + '" style="background:' + c + '" data-swatch="' + c + '"></button>'; }).join("") +
@@ -1326,7 +1328,7 @@
       '<option value="">Sin episodio · tratamiento permanente</option>' +
       epOptions.map(function(e){ return '<option value="'+e.id+'" '+(d.episodeId===e.id?"selected":"")+'>'+catIcon(e.category)+' '+esc(e.title)+(e.status==="recovered"?" (recuperado)":" · activo")+'</option>'; }).join("") +
       '</select><div class="hint">Puedes dejarlo sin episodio y asociarlo más adelante editándolo.</div></div>' +
-      '<div class="field"><label>Horarios de toma</label><input type="text" name="times" value="' + esc((d.times||[]).join(", ")) + '" placeholder="Ej. 08:00, 14:00, 20:30"><div class="hint">Separá los horarios con comas. Dejalo vacío si es "según necesidad".</div></div>' +
+      '<div class="field"><label>Horarios de toma</label><input type="text" name="times" value="' + esc((d.times||[]).join(", ")) + '" placeholder="Ej. 08:00, 14:00, 20:30"><div class="hint">Separa los horarios con comas. Déjalo vacío si es "según necesidad".</div></div>' +
       '<div class="field-row"><div class="field"><label>Fecha de inicio</label><input type="date" name="startDate" id="tf-start-date" value="' + esc(d.startDate||todayISO()) + '" oninput="window.__botiquinCalcEnd()"></div>' +
       '<div class="field"><label>Hora de inicio</label><input type="time" name="startTime" value="' + esc(d.startTime||nowHM()) + '"></div></div>' +
       '<div class="field-row"><div class="field"><label>Duración (días, opcional)</label><input type="number" min="1" id="tf-duration" placeholder="Ej. 7" oninput="window.__botiquinCalcEnd()"><div class="hint">Calcula la fecha de fin sola.</div></div>' +
@@ -1367,7 +1369,7 @@
       '<div class="modal-sub">Pega una línea por registro. Puedes copiar y pegar directo desde una planilla.</div>' +
       '<form data-form="growth-import" data-member="' + (d.memberId||"") + '">' +
       '<div class="field"><label>Fecha, peso (kg), talla (cm)</label><textarea name="bulk" rows="8" placeholder="fecha, peso, talla" style="font-family:Hanken Grotesk,sans-serif;font-size:12.5px;"></textarea>' +
-      '<div class="hint">Ejemplo: <span class="mono">2024-03-10, 3.2, 49</span> — separá con coma o tabulación. Fechas en AAAA-MM-DD o DD-MM-AAAA. Deja vacío un campo si no tienes ese dato (ej. <span class="mono">2024-06-10, 6.1,</span>).</div></div>' +
+      '<div class="hint">Ejemplo: <span class="mono">2024-03-10, 3.2, 49</span> — separa con coma o tabulación. Fechas en AAAA-MM-DD o DD-MM-AAAA. Deja vacío un campo si no tienes ese dato (ej. <span class="mono">2024-06-10, 6.1,</span>).</div></div>' +
       '<div class="modal-actions"><button type="button" class="btn ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn">Importar</button></div></form></div>';
   }
 
