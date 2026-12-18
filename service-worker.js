@@ -1,4 +1,4 @@
-var CACHE_NAME = "botiquin-cache-v22";
+var CACHE_NAME = "botiquin-cache-v23";
 var ASSETS = [
   "./",
   "./index.html",

@@ -150,6 +150,7 @@
   .day-badge{font-size:12.5px; background:var(--paper-2); color:var(--ink-soft); padding:3px 11px; border-radius:999px; font-weight:600; text-decoration:none; display:inline-block;}
 
   .chip{display:inline-flex; align-items:center; gap:5px; padding:7px 14px; border-radius:999px; border:1.5px solid var(--line); background:#fff; font-size:13.5px; font-weight:500; color:var(--ink-soft);}
+  .chip.alert{border-color:var(--clay); background:var(--clay-soft); color:var(--clay); font-weight:700;}
   .chip.selected{border-color:var(--teal); background:var(--teal-soft); color:var(--teal); font-weight:600;}
   .chip-wrap{display:flex; flex-wrap:wrap; gap:7px;}
 
@@ -304,7 +305,8 @@
     .rail-tab .avatar, .rail-tab .home-ic{width:30px;height:30px;}
     .main{padding:26px 18px 120px;}
     .greet h1{font-size:46px;}
-    .page-header{flex-direction:column; align-items:stretch;}
+    .page-header{align-items:flex-start;}
+    .member-header{min-width:0;}
     .action-grid{grid-template-columns:repeat(2,1fr);}
     .action-chooser-grid{grid-template-columns:1fr;}
     .status-row{flex-direction:column;}
@@ -375,7 +377,7 @@
     if(!t) return;
     t.style.display = "flex";
     t.style.background = "var(--clay)";
-    t.innerHTML = "⚠️ No se pudo guardar. Revisá tu conexión.";
+    t.innerHTML = "⚠️ No se pudo guardar. Revisa tu conexión.";
     setTimeout(function(){
       t.style.display = "none";
       t.style.background = "";
@@ -931,7 +933,7 @@
     if(actEps.length===0 && chronic.filter(function(t){return isTreatmentActive(t);}).length===0){
       html += '<span class="chip">✅ Sin novedades</span>';
     } else {
-      actEps.forEach(function(ep){ html += '<span class="chip selected">' + catIcon(ep.category) + ' ' + esc(ep.title) + ' · Día ' + episodeDay(ep) + '</span>'; });
+      actEps.forEach(function(ep){ html += '<span class="chip alert">' + catIcon(ep.category) + ' ' + esc(ep.title) + ' · Día ' + episodeDay(ep) + '</span>'; });
       chronic.filter(function(t){return isTreatmentActive(t);}).forEach(function(t){ html += '<span class="chip">💊 ' + esc(t.name) + '</span>'; });
     }
     html += '</div>';
@@ -939,7 +941,7 @@
     // Episodios
     html += '<section class="block"><div class="block-title"><h2>Episodios</h2><button class="btn small" data-action="open-episode-form" data-member="' + mem.id + '">+ Nuevo episodio</button></div>';
     if(actEps.length===0 && pastEps.length===0){
-      html += '<div class="empty">Sin episodios registrados. Cuando ' + esc(mem.name) + ' se enferme, creá un episodio para seguir su evolución día a día.</div>';
+      html += '<div class="empty">Sin episodios registrados. Cuando ' + esc(mem.name) + ' se enferme, crea un episodio para seguir su evolución día a día.</div>';
     } else {
       actEps.forEach(function(ep){
         var temp = latestTemperature(ep.id);
@@ -1019,7 +1021,7 @@
     // Controles médicos
     html += '<section class="block"><div class="block-title"><h2>Controles médicos</h2><button class="btn small subtle" data-action="open-control-form" data-member="' + mem.id + '">+ Control</button></div>';
     if(controls.length===0){
-      html += '<div class="empty">Sin controles registrados. Anotá chequeos de rutina como pediatra, dentista u oftalmólogo.</div>';
+      html += '<div class="empty">Sin controles registrados. Anota chequeos de rutina como pediatra, dentista u oftalmólogo.</div>';
     } else {
       html += '<div class="card"><div class="list-simple">';
       controls.forEach(function(c){
@@ -1284,7 +1286,7 @@
     var isEdit = !!d.id;
     var draft = ui.symptomDraft || [];
     var html = '<div class="modal" data-stop="1"><h3>' + (isEdit?"Editar episodio":"Nuevo episodio") + '</h3>';
-    if(!isEdit) html += '<div class="modal-sub">Registrá el inicio de una enfermedad o situación de salud.</div>';
+    if(!isEdit) html += '<div class="modal-sub">Registra el inicio de una enfermedad o situación de salud.</div>';
     html += '<form data-form="episode" data-id="' + (d.id||"") + '">';
     if(!d.memberId || state.members.length>1){
       html += '<div class="field"><label>Integrante</label><select name="memberId" required>' +
@@ -1362,10 +1364,10 @@
   function renderGrowthImportForm(m){
     var d = m.data || {};
     return '<div class="modal" data-stop="1"><h3>Importar historial de peso y talla</h3>' +
-      '<div class="modal-sub">Pegá una línea por registro. Puedes copiar y pegar directo desde una planilla.</div>' +
+      '<div class="modal-sub">Pega una línea por registro. Puedes copiar y pegar directo desde una planilla.</div>' +
       '<form data-form="growth-import" data-member="' + (d.memberId||"") + '">' +
       '<div class="field"><label>Fecha, peso (kg), talla (cm)</label><textarea name="bulk" rows="8" placeholder="fecha, peso, talla" style="font-family:Hanken Grotesk,sans-serif;font-size:12.5px;"></textarea>' +
-      '<div class="hint">Ejemplo: <span class="mono">2024-03-10, 3.2, 49</span> — separá con coma o tabulación. Fechas en AAAA-MM-DD o DD-MM-AAAA. Dejá vacío un campo si no tienes ese dato (ej. <span class="mono">2024-06-10, 6.1,</span>).</div></div>' +
+      '<div class="hint">Ejemplo: <span class="mono">2024-03-10, 3.2, 49</span> — separá con coma o tabulación. Fechas en AAAA-MM-DD o DD-MM-AAAA. Deja vacío un campo si no tienes ese dato (ej. <span class="mono">2024-06-10, 6.1,</span>).</div></div>' +
       '<div class="modal-actions"><button type="button" class="btn ghost" data-action="close-modal">Cancelar</button><button type="submit" class="btn">Importar</button></div></form></div>';
   }
 
@@ -1403,7 +1405,7 @@
     var isEdit = !!d.id;
     var active = isEdit ? [] : activeSymptoms(d.episodeId);
     return '<div class="modal" data-stop="1"><h3>🤒 ' + (isEdit?"Editar síntoma":"Registrar síntoma") + '</h3>' +
-      (active.length ? '<div class="modal-sub">Tocá uno activo para actualizarlo, o escribí uno nuevo.</div><div class="chip-wrap" style="margin-bottom:14px;">' + active.map(function(s){ return '<button type="button" class="chip" data-fillsymptom="' + esc(s.name) + '">' + esc(s.name) + '</button>'; }).join("") + '</div>' : '') +
+      (active.length ? '<div class="modal-sub">Toca uno activo para actualizarlo, o escribe uno nuevo.</div><div class="chip-wrap" style="margin-bottom:14px;">' + active.map(function(s){ return '<button type="button" class="chip" data-fillsymptom="' + esc(s.name) + '">' + esc(s.name) + '</button>'; }).join("") + '</div>' : '') +
       '<form data-form="ev-symptom" data-id="' + (d.id||"") + '" data-episode="' + d.episodeId + '">' +
       '<div class="field"><label>Síntoma</label><input type="text" name="symptom" required id="symptom-name-input" value="' + esc(d.symptom||"") + '" placeholder="Ej. Dolor de garganta" list="symptom-suggestions">' +
       '<datalist id="symptom-suggestions">' + SYMPTOM_SUGGESTIONS.map(function(s){return '<option value="'+esc(s)+'">';}).join("") + '</datalist></div>' +
@@ -1774,12 +1776,12 @@
   function submitGate(mode){
     var input = document.getElementById("gate-code");
     var code = (input.value||"").trim();
-    if(!code){ renderGate({error:"Escribí un código primero."}); return; }
+    if(!code){ renderGate({error:"Escribe un código primero."}); return; }
     renderLoading(mode==="create" ? "Creando tu familia…" : "Uniéndote…");
     var rpcName = mode==="create" ? "create_family" : "join_family";
     sb.rpc(rpcName, { input_code: code }).then(function(res){
       if(res.error){
-        renderGate({ error: mode==="create" ? "No se pudo crear la familia. Probá de nuevo." : "Código incorrecto o la familia no existe." });
+        renderGate({ error: mode==="create" ? "No se pudo crear la familia. Prueba de nuevo." : "Código incorrecto o la familia no existe." });
         return;
       }
       familyId = res.data;
